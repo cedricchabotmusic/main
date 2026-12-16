@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Révélation du cadeau</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Force le texte blanc par-dessus Bootstrap */
+    .scene-cadeau {
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #ffffff;
+      position: relative;
+      z-index: 2;
+    }
+
+    #introTexte h1,
+    #introTexte p,
+    .photo-revelation p {
+      color: #ffffff;
+    }
+
+    /* Boîte cadeau */
+    .cadeau-wrapper {
+      cursor: pointer;
+      user-select: none;
+      margin-top: 2rem;
+      transition: transform 0.2s ease;
+    }
+
+    .cadeau-wrapper:hover {
+      transform: scale(1.06);
+    }
+
+    .cadeau {
+      position: relative;
+      width: 220px;
+      height: 195px;
+      margin: 0 auto;
+      animation: secouer 2.2s infinite ease-in-out;
+    }
+
+    .cadeau-wrapper.ouvert .cadeau {
+      animation: disparaitre 0.6s forwards ease-in;
+      pointer-events: none;
+    }
+
+    /* Couvercle */
+    .couvercle {
+      position: relative;
+      width: 244px;
+      height: 50px;
+      left: -12px;
+      background: #d62828;
+      border-radius: 8px 8px 4px 4px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      z-index: 3;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    /* Ruban vertical centré sur le couvercle */
+    .couvercle::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 42px;
+      height: 100%;
+      background: linear-gradient(to right, #d4a017, #ffd166, #d4a017);
+      z-index: 1;
+    }
+
+    /* Boucle / gros ruban du dessus */
+    .boucle {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 50px;
+      z-index: 4;
+    }
+
+    .boucle::before,
+    .boucle::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      width: 58px;
+      height: 46px;
+      border: 11px solid #f4c430;
+      background: transparent;
+      box-sizing: border-box;
+    }
+
+    .boucle::before {
+      left: 12px;
+      border-radius: 50% 50% 0 50%;
+      transform-origin: bottom right;
+      transform: rotate(10deg);
+    }
+
+    .boucle::after {
+      right: 12px;
+      border-radius: 50% 50% 50% 0;
+      transform-origin: bottom left;
+      transform: rotate(-10deg);
+    }
+
+    /* Nœud central */
+    .noeud {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 28px;
+      background: linear-gradient(135deg, #ffe082, #e0a81a);
+      border-radius: 8px;
+      z-index: 5;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Deux pans de ruban symétriques */
+    .pan-gauche,
+    .pan-droit {
+      position: absolute;
+      top: 44px;
+      width: 24px;
+      height: 42px;
+      background: linear-gradient(to right, #d4a017, #ffd166);
+      z-index: 4;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    }
+
+    .pan-gauche {
+      left: 46px;
+      transform-origin: top right;
+      transform: rotate(24deg);
+    }
+
+    .pan-droit {
+      right: 46px;
+      transform-origin: top left;
+      transform: rotate(-24deg);
+    }
+
+    /* Corps de la boîte */
+    .boite {
+      position: relative;
+      width: 220px;
+      height: 145px;
+      background: #b51f1f;
+      border-radius: 0 0 10px 10px;
+      box-shadow: inset 0 8px 10px -6px rgba(0, 0, 0, 0.35), 0 18px 35px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    /* Ruban vertical de la boîte */
+    .boite::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 42px;
+      height: 100%;
+      background: linear-gradient(to right, #d4a017, #ffd166, #d4a017);
+      z-index: 2;
+    }
+
+    /* Ruban horizontal de la boîte (bien collé de gauche à droite) */
+    .boite::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 46%;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 36px;
+      background: linear-gradient(to bottom, #d4a017, #ffd166, #d4a017);
+      z-index: 1;
+    }
+
+    /* Animation d'ouverture du couvercle */
+    .cadeau-wrapper.ouvert .couvercle {
+      transform: translateY(-220px) rotate(22deg) scale(1.1);
+      opacity: 0;
+    }
+
+    /* Révélation de la photo */
+    .photo-revelation {
+      display: none;
+      opacity: 0;
+      transform: scale(0.4) rotate(-4deg);
+      max-width: 90vw;
+    }
+
+    .photo-revelation.visible {
+      display: block;
+      animation: apparaitreCadeau 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .photo-revelation img {
+      max-width: 480px;
+      width: 100%;
+      border-radius: 16px;
+      border: 6px solid #f4c430;
+      box-shadow: 0 0 40px rgba(244, 196, 48, 0.55), 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Animations */
+    @keyframes secouer {
+      0%, 75%, 100% { transform: rotate(0deg); }
+      80% { transform: rotate(-4deg) scale(1.02); }
+      85% { transform: rotate(4deg) scale(1.02); }
+      90% { transform: rotate(-3deg); }
+      95% { transform: rotate(3deg); }
+    }
+
+    @keyframes disparaitre {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.7); opacity: 0; }
+    }
+
+    @keyframes apparaitreCadeau {
+      0% {
+        opacity: 0;
+        transform: scale(0.35) rotate(-5deg);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.05) rotate(1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    /* Canvas pour l'explosion de confettis */
+    #confettis {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Arrière-plan animé (flocons) -->
+  <div class="neige" aria-hidden="true">
+    <span class="flocon"></span>
+    <span class="flocon"></span>
+    <span class="flocon"></span>
+    <span class="flocon"></span>
+    <span class="flocon"></span>
+    <span class="flocon"></span>
+    <span class="flocon"></span>
+    <span class="flocon"></span>
+    <span class="flocon"></span>
+    <span class="flocon"></span>
+  </div>
+
+  <!-- Confettis -->
+  <canvas id="confettis"></canvas>
+
+  <main class="scene-cadeau">
+    <div id="introTexte" class="mb-5">
+      <h1 class="display-5 fw-bold text-white">Ouvre ton cadeau bon sang !</h1>
+    </div>
+
+    <!-- Gros cadeau cliquable -->
+    <div id="cadeauBtn" class="cadeau-wrapper" title="Clique pour ouvrir le cadeau !">
+      <div class="cadeau">
+        <div class="couvercle">
+          <div class="boucle">
+            <div class="noeud"></div>
+            <div class="pan-gauche"></div>
+            <div class="pan-droit"></div>
+          </div>
+        </div>
+        <div class="boite"></div>
+      </div>
+    </div>
+
+    <!-- Zone où la photo apparaît -->
+    <div id="photoBox" class="photo-revelation">
+      <h2 class="mb-3 fw-bold text-warning text-white">😻 ZOYEUX NOWEL 😻</h2>
+      <!-- REMPLACE "ma-photo.png" par le vrai nom de ton image si besoin -->
+      <img src="ma-photo.png" alt="Le cadeau révélé" style="max-width: 380px">
+      <p class="mt-3 fs-5 text-white">😻 LOVE YOU 😻</p>
+    </div>
+    <div class="mt-5 mb-3">
+
+    </div>
+    <div >
+        <a href="index.html">Retour accueil</a>
+    </div>
+  </main>
+
+  <!-- Audio invisible déclenché 2 s après le clic -->
+  <audio id="musiqueCadeau" preload="auto" loop>
+    <source src="moew-carols.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const cadeauBtn = document.getElementById('cadeauBtn');
+    const introTexte = document.getElementById('introTexte');
+    const photoBox = document.getElementById('photoBox');
+    const musiqueCadeau = document.getElementById('musiqueCadeau');
+    const canvas = document.getElementById('confettis');
+    const ctx = canvas.getContext('2d');
+
+    let particules = [];
+    let animationId = null;
+
+    function redimensionnerCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', redimensionnerCanvas);
+    redimensionnerCanvas();
+
+    function lancerConfettis() {
+      const couleurs = ['#f4c430', '#d62828', '#2a9d8f', '#ffffff', '#ff6b6b', '#ffd166'];
+      const centreX = canvas.width / 2;
+      const centreY = canvas.height / 2;
+
+      for (let i = 0; i < 180; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const vitesse = Math.random() * 14 + 5;
+        particules.push({
+          x: centreX,
+          y: centreY,
+          vx: Math.cos(angle) * vitesse,
+          vy: Math.sin(angle) * vitesse - 6,
+          taille: Math.random() * 10 + 6,
+          couleur: couleurs[Math.floor(Math.random() * couleurs.length)],
+          rotation: Math.random() * 360,
+          vitesseRotation: Math.random() * 12 - 6,
+          gravite: 0.25,
+          opacite: 1
+        });
+      }
+
+      if (!animationId) animerConfettis();
+    }
+
+    function animerConfettis() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particules.forEach((p, index) => {
+        p.vy += p.gravite;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.985;
+        p.rotation += p.vitesseRotation;
+        p.opacite -= 0.006;
+
+        if (p.opacite <= 0 || p.y > canvas.height + 50) {
+          particules.splice(index, 1);
+          return;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = p.opacite;
+        ctx.fillStyle = p.couleur;
+        ctx.fillRect(-p.taille / 2, -p.taille / 4, p.taille, p.taille / 2);
+        ctx.restore();
+      });
+
+      if (particules.length > 0) {
+        animationId = requestAnimationFrame(animerConfettis);
+      } else {
+        animationId = null;
+      }
+    }
+
+    cadeauBtn.addEventListener('click', () => {
+      if (cadeauBtn.classList.contains('ouvert')) return;
+
+      let pretAJouer = false;
+
+      // Débloque l'élément audio dès le clic (utile notamment sur Safari et mobile)
+      musiqueCadeau.muted = true;
+      const promesseUnlock = musiqueCadeau.play();
+      if (promesseUnlock !== undefined) {
+        promesseUnlock.then(() => {
+          if (!pretAJouer) {
+            musiqueCadeau.pause();
+            musiqueCadeau.currentTime = 0;
+          }
+          musiqueCadeau.muted = false;
+        }).catch(() => {
+          musiqueCadeau.muted = false;
+        });
+      }
+
+      // Attend 2 secondes (2000 ms) avant de lancer la chanson
+      setTimeout(() => {
+        pretAJouer = true;
+        musiqueCadeau.muted = false;
+        musiqueCadeau.currentTime = 0;
+        musiqueCadeau.play().catch((err) => {
+          console.log('Lecture audio impossible :', err);
+        });
+      }, 1100);
+
+      cadeauBtn.classList.add('ouvert');
+      introTexte.style.display = 'none';
+      lancerConfettis();
+
+      // Petite seconde salve de confettis
+      setTimeout(lancerConfettis, 400);
+
+      // Affiche la photo juste après l'ouverture du couvercle
+      setTimeout(() => {
+        cadeauBtn.style.display = 'none';
+        photoBox.classList.add('visible');
+      }, 500);
+    });
+  </script>
+
+</body>
+</html>
